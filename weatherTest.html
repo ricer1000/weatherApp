@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+   
+</body>
+    <script >
+        const h1 = document.createElement("h1")
+        const p = document.createElement("p")
+        const input = document.createElement("input")
+        const button = document.createElement("button")
+        
+        const API_KEY = '05bb0302bb18ebf3ecaed62ebc8f9f3b';
+
+
+        const div = document.createElement("div")
+        const fav_div = document.createElement("div")
+        const btn = document.createElement("button")
+        const rm = document.createElement("button")
+
+        let timer
+        let favorite = JSON.parse(localStorage.getItem("favorites")) || []
+        let current_city = ""
+        // const input = document.createElement("input")
+        // input.type = "text"
+        const city = "london"
+        async function get(city){
+            try{
+            const res = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)}&appid=${API_KEY}&units=metric`)
+            const data = await res.json()
+            current_city = data.city
+            if(!res.ok){
+             throw new Error("City not found");
+                // console.log(data.message);
+                if (res.status === 404) {
+                    throw new Error("City not found");
+                }
+               return null; 
+            }
+
+            // console.log(data);
+            
+            return {
+                city: data.name,
+                temp: Math.round(data.main.temp),
+                feelsLike: Math.round(data.main.feels_like),
+                description: data.weather[0].description,
+                humidity: data.main.humidity,
+                windSpeed: data.wind.speed
+            };
+        }catch (error){
+            // console.log(error.message);
+            return null
+            
+        }
+        }
+      
+
+        async function main(){
+            const city = input.value
+
+            if(!city) return;
+
+            const data = await get(city)
+            
+            if(!data) return;
+
+            current_city = data.city
+            console.log(current_city);
+
+            div.innerHTML = `<h2>${data.city}</h2>
+                    <p>Temperature: ${data.temp}°C</p>
+                    <p>Feels Like: ${data.feelsLike}°C</p>
+                    <p>Weather: ${data.description}</p>
+                    <p>Humidity: ${data.humidity}%</p>
+                    <p>Wind Speed: ${data.windSpeed} m/s</p> `   
+        }
+
+        function fav(){
+            if(!current_city) return;
+            if (!favorite.includes(current_city)) {
+            favorite.push(current_city)
+            }
+            localStorage.setItem(
+                "favorites",
+                JSON.stringify(favorite)
+            );
+                displayFavorites()
+            }
+            //  localStorage.setItem(
+            //     "favorites",
+            //     JSON.stringify(favorite)
+            // );
+        function displayFavorites() {
+            fav_div.innerHTML =""
+           favorite.forEach(city => {
+                const div = document.createElement("div");
+                const rm_div = document.createElement("button")
+                div.textContent = city;
+                rm_div.textContent = "remove"
+
+    rm_div.addEventListener("click", () => {
+            favorite = favorite.filter(item => item !== city);
+
+            localStorage.setItem(
+                "favorites",
+                JSON.stringify(favorite)
+            );
+
+            displayFavorites()
+        });
+                fav_div.appendChild(div)
+                fav_div.appendChild(rm_div)
+           })
+            // console.log(favorite);
+            
+        }
+        
+        input.addEventListener("input", function(){
+           clearTimeout(timer)
+
+            timer =  setTimeout(() => {
+            main()
+            }, 500);
+
+        })
+        btn.textContent = "add"
+        rm.textContent = "rem"
+
+        btn.addEventListener("click", function() {
+           fav() 
+        })
+
+        rm.addEventListener("click", function() {
+           favorite = []
+           localStorage.removeItem("favorites")
+           displayFavorites()
+        })
+
+        displayFavorites()
+
+        document.body.append(input, btn,rm, fav_div, div)
+
+        </script>
+</html>
+
+
+
+
