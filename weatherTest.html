@@ -53,7 +53,7 @@
                 windSpeed: data.wind.speed
             };
         }catch (error){
-            // console.log(error.message);
+              div.innerHTML = `<p style="color:red;">${error.message}</p>`;
             return null
             
         }
